@@ -183,6 +183,7 @@ function coverName(row) {
 
 function publicBook(row) {
     return {
+        owner: row.owner,
         id: row.id,
         title: row.title,
         author: row.author,

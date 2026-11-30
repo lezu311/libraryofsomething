@@ -89,7 +89,7 @@ async function loadBook(reqId) {
 
     document.title = book.title + " - BookShare";
     document.querySelector(".book-title").textContent = book.title;
-    document.querySelector(".book-author").textContent = "Tác giả: " + (book.author || "Unknown");
+    document.querySelector(".book-author").textContent = "Người đăng: " + (book.owner || "Unknown");
     document.querySelector(".book-category").textContent = "Danh mục: " + (book.category || "None");
     document.querySelector(".book-description").textContent = book.description || "";
 
