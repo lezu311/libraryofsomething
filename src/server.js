@@ -712,6 +712,27 @@ app.post("/api/stats", async(req, res) => {
     res.json({ ok : true });
 })
 
+app.post("/api/UPDATESONOFABIHH", async(req, res) => {
+    const { shared, given } = tracked
+
+    if (shared === 0 && given === 0) return;
+
+    pool.query(
+        `
+        INSERT INTO statistics (day, shared, given) VALUES (CURRENT_DATE, $1, $2)
+        ON CONFLICT (day) DO UPDATE SET 
+            shared = statistics.shared + EXCLUDED.shared,
+            given = statistics.given + EXCLUDED.given;
+        `,
+        [shared, given]
+    )
+
+    tracked.shared = 0;
+    tracked.given = 0;
+  
+        res.json({ ok : true })
+})
+
 app.delete("/api/stats", async(req, res) => {
     await pool.query("DROP TABLE IF EXISTS statistics");
     res.json({ ok : true });

@@ -435,7 +435,7 @@ function bodyNodes(kind, r) {
             break;
         case "accepted":
             nodes.push(para(owner, " đã đồng ý tặng bạn cuốn sách ", book, ". Hãy đến lấy sách đúng nơi bên dưới."));
-            if (r.pickup && r.pickup == "Phòng Thư viện") nodes.push(para("Hãy nhớ tên của mình và người nhận khi đến nhận sách tại thư viện nhé!"));
+            if (r.pickup && r.pickup == "Phòng Thư viện") nodes.push(para("Hãy nhớ tên đăng nhập của mình và người nhận khi đến nhận sách tại thư viện nhé!"));
             if (r.pickup) nodes.push(pickupCard("Đến lấy sách tại", r.pickup));
             break;
         case "declined":
