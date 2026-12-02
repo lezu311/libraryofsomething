@@ -183,6 +183,7 @@ function coverName(row) {
 
 function publicBook(row) {
     return {
+        owner: row.owner,
         id: row.id,
         title: row.title,
         author: row.author,
@@ -306,11 +307,17 @@ app.get("/api/me", async (req, res) => {
     if (!s) return res.status(401).json({ error: "Chưa đăng nhập" });
 
     const { rows } = await pool.query(
-        "SELECT count(*)::int AS n FROM requests WHERE owner = $1 AND status = 'pending'",
+        `SELECT
+            (SELECT count(*) FROM requests
+              WHERE owner = $1 AND status = 'pending' AND owner_deleted = false)
+          + (SELECT count(*) FROM requests
+              WHERE requester = $1 AND status IN ('accepted','declined','closed')
+                AND requester_seen = false AND requester_deleted = false)
+            AS n`,
         [s.username]
     );
 
-    res.json({ username: s.username, fullname: s.fullname, pendingRequests: rows[0].n });
+    res.json({ username: s.username, fullname: s.fullname, pendingRequests: Number(rows[0].n) });
 });
 
 app.delete("/api/account", requireLogin, async (req, res) => {
@@ -710,6 +717,27 @@ app.post("/api/stats", async(req, res) => {
     );
 
     res.json({ ok : true });
+})
+
+app.post("/api/UPDATESONOFABIHH", async(req, res) => {
+    const { shared, given } = tracked
+
+    if (shared === 0 && given === 0) return;
+
+    pool.query(
+        `
+        INSERT INTO statistics (day, shared, given) VALUES (CURRENT_DATE, $1, $2)
+        ON CONFLICT (day) DO UPDATE SET 
+            shared = statistics.shared + EXCLUDED.shared,
+            given = statistics.given + EXCLUDED.given;
+        `,
+        [shared, given]
+    )
+
+    tracked.shared = 0;
+    tracked.given = 0;
+  
+        res.json({ ok : true })
 })
 
 app.delete("/api/stats", async(req, res) => {
